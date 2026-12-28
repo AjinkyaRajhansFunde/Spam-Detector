@@ -110,10 +110,11 @@ Open the local URL printed by Streamlit in your browser.
 
 ## 👨‍💻 Author
 
-**[Your Name]**  
+  Ajinkya Funde 
+  
 CSE (Artificial Intelligence and Machine Learning) Student
 
-- GitHub: [Your GitHub Profile](YOUR_GITHUB_PROFILE_URL)
+- GitHub: https://github.com/AjinkyaRajhansFunde
 
 ---
 
