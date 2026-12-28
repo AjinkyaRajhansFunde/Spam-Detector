@@ -52,21 +52,42 @@ def train():
     return searches[best].best_estimator_, best, pd.DataFrame(results)
 
 
+st.set_page_config(page_title="Spam Message Detector", page_icon="📩")
 model, best_name, results = train()
 
-st.title("Spam Message Detector")
-text = st.text_area("Paste a message")
+st.title("📩 Spam Message Detector")
+st.write("Paste an SMS to check whether it looks like spam.")
 
-if st.button("Check message"):
-    if not text.strip():
-        st.warning("Type or paste a message first.")
-    else:
-        chance = model.predict_proba([text])[0][list(model.classes_).index("spam")]
-        if chance >= 0.5:
-            st.error(f"Likely spam (model score: {chance:.0%})")
+check_tab, model_tab = st.tabs(["Check a message", "How the model performs"])
+
+EXAMPLES = {
+    "Try a spam example": "WINNER! You have won a free prize. Call now to claim",
+    "Try a normal example": "Are we still meeting at college tomorrow?",
+}
+
+with check_tab:
+    for column, (label, example) in zip(st.columns(2), EXAMPLES.items()):
+        if column.button(label, use_container_width=True):
+            st.session_state["message"] = example
+
+    text = st.text_area("Message", key="message", height=140)
+
+    if st.button("Check message", type="primary", use_container_width=True):
+        if not text.strip():
+            st.warning("Type or paste a message first.")
         else:
-            st.success(f"Likely not spam (spam score: {chance:.0%})")
+            chance = model.predict_proba([text])[0][list(model.classes_).index("spam")]
+            if chance >= 0.5:
+                st.error("**Likely spam.** Don't click links or share details.")
+            else:
+                st.success("**Likely not spam.** Still check who sent it.")
+            st.progress(float(chance), text=f"Spam score: {chance:.0%}")
 
-st.subheader("Model comparison on unseen messages")
-st.dataframe(results.round(3), hide_index=True)
-st.caption(f"The app uses {best_name}, chosen by cross-validation.")
+with model_tab:
+    st.write(f"The app uses **{best_name}**, chosen by cross-validation.")
+    shown = results.copy()
+    for name in shown.columns[1:]:
+        shown[name] = shown[name].map("{:.1%}".format)
+    st.dataframe(shown, hide_index=True, use_container_width=True)
+    st.caption("Tested on messages the models did not train on. "
+               "Trained on older English SMS, so newer scams may slip through.")
